@@ -31,8 +31,10 @@ import struct
 import sys
 import time
 import tkinter as tk
+from tkinter import messagebox
 
-AQUI = os.path.dirname(os.path.abspath(__file__))
+# Como .exe (PyInstaller), la DLL y los ajustes van junto al .exe, no en la carpeta temporal.
+AQUI = os.path.dirname(sys.executable if getattr(sys, "frozen", False) else os.path.abspath(__file__))
 DLL_NAME = "LogitechSteeringWheelEnginesWrapper.dll"
 ARCHIVO_AJUSTES = os.path.join(AQUI, "ajustes.json")
 
@@ -69,6 +71,8 @@ TEXTOS = {
         "ffb": "To keep force feedback: in BeamNG, Controls > Steering (axis) > FFB options, "
                "turn on 'Use Logitech features'.",
         "escuchando": "Listening for the mod on port {mod} and OutGauge on port {og}. Close the window to quit.",
+        "puerto_ocupado": "Port {puerto} is already in use. Is Leds BeamNG already open?",
+        "error": "Leds BeamNG - error",
     },
     "es": {
         "esperando": "Esperando a BeamNG...",
@@ -90,6 +94,8 @@ TEXTOS = {
         "ffb": "Para no perder el force feedback: en BeamNG, Controles > Dirección (eje) > "
                "Opciones del FFB, activa 'Usar funciones de Logitech'.",
         "escuchando": "Escuchando el mod en el puerto {mod} y OutGauge en el {og}. Cierra la ventana para salir.",
+        "puerto_ocupado": "El puerto {puerto} ya está en uso. ¿Ya está abierto Leds BeamNG?",
+        "error": "Leds BeamNG - error",
     },
 }
 
@@ -256,35 +262,58 @@ class App:
         self.widgets["choque_minimo"].pack(padx=12)
 
         fila = tk.Frame(self.root)
-        fila.pack(anchor="w", padx=12, pady=(4, 10))
+        fila.pack(anchor="w", padx=12, pady=(4, 4))
         self.widgets["idioma"] = tk.Label(fila)
         self.widgets["idioma"].pack(side="left")
         self.var_idioma = tk.StringVar(value=IDIOMAS[self.idioma])
         tk.OptionMenu(fila, self.var_idioma, *IDIOMAS.values(), command=self.cambiar_idioma).pack(side="left")
+        # Avisos dentro de la ventana (el .exe no tiene consola).
+        self.avisos = []
+        self.txt_avisos = tk.StringVar(value="")
+        tk.Label(self.root, textvariable=self.txt_avisos, font=("Segoe UI", 8), fg="#a04000",
+                 wraplength=330, justify="left").pack(anchor="w", padx=12, pady=(0, 10))
         self.poner_textos()
         self.root.update()
+
+        self.sock_mod = self.abrir_puerto(args.mod_port)
+        self.sock_og = self.abrir_puerto(args.port)
 
         if args.no_wheel:
             self.volante = SinVolante()
         else:
             dll = os.path.join(AQUI, DLL_NAME)
             if not os.path.exists(dll):
-                sys.exit(self.t("falta_dll", dll=DLL_NAME))
-            self.volante = Volante(dll, int(self.root.wm_frame(), 16), self.t("sdk_fallo"))
-
+                self.error_fatal(self.t("falta_dll", dll=DLL_NAME))
+            try:
+                self.volante = Volante(dll, int(self.root.wm_frame(), 16), self.t("sdk_fallo"))
+            except (OSError, RuntimeError) as e:
+                self.error_fatal(str(e))
             if not self.volante.volantes:
-                print(self.t("sin_volante"))
-            print(self.t("ffb"))
+                self.avisos.append("sin_volante")
+            self.avisos.append("ffb")
+            self.poner_textos()
 
-        self.sock_mod = socket_udp(args.mod_port)
-        self.sock_og = socket_udp(args.port)
         print(self.t("escuchando", mod=args.mod_port, og=args.port))
+
+    def abrir_puerto(self, puerto):
+        try:
+            return socket_udp(puerto)
+        except OSError:
+            self.error_fatal(self.t("puerto_ocupado", puerto=puerto))
+
+    def error_fatal(self, mensaje):
+        print(mensaje)
+        messagebox.showerror(self.t("error"), mensaje, parent=self.root)
+        self.root.destroy()
+        sys.exit(1)
 
     # --- idioma ---
     def t(self, clave, **valores):
         return TEXTOS[self.idioma][clave].format(**valores)
 
     def poner_textos(self):
+        if hasattr(self, "txt_avisos"):
+            self.txt_avisos.set("\n".join(self.t(a) for a in self.avisos))
         for clave, w in self.widgets.items():
             if isinstance(w, tk.Scale):
                 w.config(label=self.t(clave))

@@ -17,16 +17,18 @@ Tested with a **G923 (Xbox/PC)** on Windows 11 and BeamNG.drive 0.40. It should 
 ## Requirements
 
 - Windows, with **Logitech G HUB** running.
-- **Python 3**, 64-bit ([python.org](https://www.python.org/downloads/)). No extra packages needed.
+- Nothing else if you use **LedsBeamNG.exe** (from [Releases](https://github.com/richyx615/leds-beamng/releases)).
+  To run the source instead: **Python 3**, 64-bit ([python.org](https://www.python.org/downloads/)), no extra packages.
 - The DLL from the **Logitech Steering Wheel SDK** (free, see below). It is not included here because it belongs to Logitech.
 
 ## Setup
 
-1. **Download this repository** (green *Code → Download ZIP* button) and unzip it.
+1. **Download `LedsBeamNG.zip`** from [Releases](https://github.com/richyx615/leds-beamng/releases) and unzip it
+   (or download the source with the green *Code → Download ZIP* button).
 2. **Get the Logitech DLL:**
    - Download the SDK: https://www.logitechg.com/sdk/LogitechSteeringWheelSDK_8.75.30.zip
    - From the zip, copy `Lib\GameEnginesWrapper\x64\LogitechSteeringWheelEnginesWrapper.dll`
-     into the same folder as `leds_beamng.py`.
+     into the same folder as `LedsBeamNG.exe` (or `leds_beamng.py`).
 3. **Install the BeamNG mod** (sends the real redline and the car's damage). In PowerShell, inside the folder:
    ```powershell
    powershell -ExecutionPolicy Bypass -File .\instalar_mod.ps1
@@ -39,11 +41,13 @@ Tested with a **G923 (Xbox/PC)** on Windows 11 and BeamNG.drive 0.40. It should 
 
 ## Usage
 
-With G HUB running:
+With G HUB running, double-click **`LedsBeamNG.exe`**. From source:
 
 ```powershell
 python leds_beamng.py
 ```
+
+Windows SmartScreen may warn the first time because the .exe is not signed: click *More info → Run anyway*.
 
 A small window shows the RPM and the redline. If it says **"data: mod"**, the mod is working; if it says **"data: outgauge"**, the program detects the redline when you hold the engine on the limiter (or uses the slider). The language you pick in the window is remembered.
 

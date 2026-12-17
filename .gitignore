@@ -3,3 +3,6 @@ __pycache__/
 ajustes.json
 *.dll
 prueba_ffb.py
+build/
+dist/
+*.spec

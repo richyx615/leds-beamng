@@ -17,16 +17,18 @@ Probado con un **G923 (Xbox/PC)** en Windows 11 y BeamNG.drive 0.40. Debería fu
 ## Requisitos
 
 - Windows, con **Logitech G HUB** abierto.
-- **Python 3** de 64 bits ([python.org](https://www.python.org/downloads/)). No necesita librerías extra.
+- Nada más si usas **LedsBeamNG.exe** (de [Releases](https://github.com/richyx615/leds-beamng/releases)).
+  Para usar el código fuente: **Python 3** de 64 bits ([python.org](https://www.python.org/downloads/)), sin librerías extra.
 - La DLL del **Logitech Steering Wheel SDK** (gratis, ver abajo). No viene en este repositorio porque es de Logitech.
 
 ## Instalación
 
-1. **Descarga este repositorio** (botón verde *Code → Download ZIP*) y descomprímelo.
+1. **Descarga `LedsBeamNG.zip`** de [Releases](https://github.com/richyx615/leds-beamng/releases) y descomprímelo
+   (o descarga el código con el botón verde *Code → Download ZIP*).
 2. **Consigue la DLL de Logitech:**
    - Descarga el SDK: https://www.logitechg.com/sdk/LogitechSteeringWheelSDK_8.75.30.zip
    - Dentro del zip, copia `Lib\GameEnginesWrapper\x64\LogitechSteeringWheelEnginesWrapper.dll`
-     a la misma carpeta que `leds_beamng.py`.
+     a la misma carpeta que `LedsBeamNG.exe` (o `leds_beamng.py`).
 3. **Instala el mod de BeamNG** (manda el corte real y el daño del auto). En PowerShell, dentro de la carpeta:
    ```powershell
    powershell -ExecutionPolicy Bypass -File .\instalar_mod.ps1
@@ -39,11 +41,13 @@ Probado con un **G923 (Xbox/PC)** en Windows 11 y BeamNG.drive 0.40. Debería fu
 
 ## Uso
 
-Con G HUB abierto:
+Con G HUB abierto, haz doble clic en **`LedsBeamNG.exe`** y elige Español en la ventana. Desde el código:
 
 ```powershell
 python leds_beamng.py --lang es
 ```
+
+La primera vez, Windows SmartScreen puede avisar porque el .exe no está firmado: haz clic en *Más información → Ejecutar de todas formas*.
 
 Se abre una ventanita con las RPM y el corte. Si dice **"datos: mod"**, el mod está funcionando; si dice **"datos: outgauge"**, el programa detecta el corte cuando llevas el motor al limitador (o usa el de la barra). El idioma que elijas en la ventana se recuerda.
 
